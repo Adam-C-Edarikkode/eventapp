@@ -1,9 +1,11 @@
+import 'package:eventapp/screens/saved_events_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
+import 'package:provider/provider.dart';
 import '../data/dummy_events.dart';
 import '../models/event.dart';
 import '../widgets/event_card.dart';
+import '../providers/event_provider.dart';
 
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
@@ -17,8 +19,7 @@ class _EventsScreenState extends State<EventsScreen> {
   String? selectedClub;
   DateTime? selectedDate;
 
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   final List<String> clubs = [
     'All Clubs',
@@ -33,24 +34,20 @@ class _EventsScreenState extends State<EventsScreen> {
     return dummyEvents.where((event) {
       final isUpcoming = event.dateTime.isAfter(now);
 
-      final matchesClub = selectedClub == null ||
-          event.club == selectedClub;
+      final matchesClub = selectedClub == null || event.club == selectedClub;
 
       final matchesSearch =
           event.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
           event.club.toLowerCase().contains(searchQuery.toLowerCase());
 
-      final matchesDate = selectedDate == null ||
+      final matchesDate =
+          selectedDate == null ||
           (event.dateTime.year == selectedDate!.year &&
               event.dateTime.month == selectedDate!.month &&
               event.dateTime.day == selectedDate!.day);
 
-      return isUpcoming &&
-          matchesClub &&
-          matchesSearch &&
-          matchesDate;
-    }).toList()
-      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return isUpcoming && matchesClub && matchesSearch && matchesDate;
+    }).toList()..sort((a, b) => a.dateTime.compareTo(b.dateTime));
   }
 
   Future<void> pickDate() async {
@@ -85,6 +82,17 @@ class _EventsScreenState extends State<EventsScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
+        actions: [
+          IconButton(
+            onPressed: () => {
+              Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SavedEventsScreen()),
+            )
+            }, 
+            icon: Icon(Icons.bookmark),
+            )
+        ],
       ),
 
       body: Column(
@@ -127,7 +135,8 @@ class _EventsScreenState extends State<EventsScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               children: clubs.map((club) {
-                final selected = selectedClub == club ||
+                final selected =
+                    selectedClub == club ||
                     (club == 'All Clubs' && selectedClub == null);
 
                 return Padding(
@@ -137,8 +146,7 @@ class _EventsScreenState extends State<EventsScreen> {
                     selected: selected,
                     onSelected: (_) {
                       setState(() {
-                        selectedClub =
-                            club == 'All Clubs' ? null : club;
+                        selectedClub = club == 'All Clubs' ? null : club;
                       });
                     },
                   ),
@@ -149,10 +157,7 @@ class _EventsScreenState extends State<EventsScreen> {
 
           // Date filter
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 OutlinedButton.icon(
@@ -181,17 +186,14 @@ class _EventsScreenState extends State<EventsScreen> {
 
           // Event count
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 Text(
                   'Upcoming Events',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const Spacer(),
                 Text('${events.length} events'),
@@ -206,11 +208,7 @@ class _EventsScreenState extends State<EventsScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.event_busy,
-                          size: 60,
-                          color: Colors.grey,
-                        ),
+                        Icon(Icons.event_busy, size: 60, color: Colors.grey),
                         SizedBox(height: 12),
                         Text(
                           'No events found',
@@ -227,20 +225,36 @@ class _EventsScreenState extends State<EventsScreen> {
                       ],
                     ),
                   )
-                : ListView.builder(
-                    itemCount: events.length,
-                    itemBuilder: (context, index) {
-                      return EventCard(
-                        event: events[index],
-                        onTap: () {
-                          // Event detail navigation will be added later.
-                        },
-                      );
-                    },
-                  ),
+                : EventList(events: events),
           ),
         ],
       ),
+    );
+  }
+}
+
+class EventList extends StatelessWidget {
+  final List<Event> events;
+
+  const EventList({required this.events, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<EventProvider>();
+    return ListView.builder(
+      itemCount: events.length,
+      itemBuilder: (context, index) {
+        return EventCard(
+          event: events[index],
+          onTap: () {
+            
+          },
+          onSave: () {
+            provider.toggleSave(events[index].id);
+          },
+          isSaved: provider.isSaved(events[index].id),
+        );
+      },
     );
   }
 }

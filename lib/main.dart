@@ -1,19 +1,33 @@
+import 'package:eventapp/providers/event_provider.dart';
 import 'package:eventapp/screens/event_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => EventProvider(),
+      child: const CampusEventApp(),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CampusEventApp extends StatelessWidget {
+  const CampusEventApp({super.key});
+
+  
 
   @override
   Widget build(BuildContext context) {
+    
     return MaterialApp(
-      title: 'Event Managment',
-      
-      home: EventsScreen(),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.deepPurple,
+      ),
+      home: const EventsScreen(),
     );
   }
 }
