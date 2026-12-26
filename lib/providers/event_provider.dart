@@ -1,3 +1,7 @@
+import "../models/event.dart";
+import '../data/dummy_events.dart';
+import 'package:flutter/foundation.dart';
+
 class EventProvider extends ChangeNotifier {
   final List<Event> _events = dummyEvents;
 
