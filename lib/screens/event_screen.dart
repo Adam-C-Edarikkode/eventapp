@@ -1,3 +1,4 @@
+import 'package:eventapp/screens/event_detail_screen.dart';
 import 'package:eventapp/screens/saved_events_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -86,12 +87,12 @@ class _EventsScreenState extends State<EventsScreen> {
           IconButton(
             onPressed: () => {
               Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => SavedEventsScreen()),
-            )
-            }, 
+                context,
+                MaterialPageRoute(builder: (context) => SavedEventsScreen()),
+              ),
+            },
             icon: Icon(Icons.bookmark),
-            )
+          ),
         ],
       ),
 
@@ -247,7 +248,10 @@ class EventList extends StatelessWidget {
         return EventCard(
           event: events[index],
           onTap: () {
-            
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => EventDetailScreen(event:events[index])),
+            );
           },
           onSave: () {
             provider.toggleSave(events[index].id);

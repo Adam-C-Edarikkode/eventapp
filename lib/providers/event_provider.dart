@@ -1,20 +1,23 @@
 import "../models/event.dart";
 import '../data/dummy_events.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import '../services/storage_service.dart';
+
+
 
 class EventProvider extends ChangeNotifier {
   final List<Event> _events = dummyEvents;
 
+  final StorageService _storage = StorageService();
+
   final Set<String> _savedEventIds = {};
 
-  String? selectedClub;
-  DateTime? selectedDate;
+  bool _isLoading = true;
 
-  List<Event> get upcomingEvents {
-    return _events.where((event) {
-      return event.dateTime.isAfter(DateTime.now());
-    }).toList();
-  }
+  bool get isLoading => _isLoading;
+
+  List<Event> get allEvents => _events;
 
   List<Event> get savedEvents {
     return _events.where((event) {
@@ -22,7 +25,25 @@ class EventProvider extends ChangeNotifier {
     }).toList();
   }
 
-  void toggleSave(String id) {
+  bool isSaved(String id) {
+    return _savedEventIds.contains(id);
+  }
+
+  // Load saved events when app starts
+  Future<void> loadSavedEvents() async {
+    final savedIds = await _storage.getSavedEvents();
+
+    _savedEventIds
+      ..clear()
+      ..addAll(savedIds);
+
+    _isLoading = false;
+
+    notifyListeners();
+  }
+
+  // Save or unsave event
+  Future<void> toggleSave(String id) async {
     if (_savedEventIds.contains(id)) {
       _savedEventIds.remove(id);
     } else {
@@ -30,9 +51,7 @@ class EventProvider extends ChangeNotifier {
     }
 
     notifyListeners();
-  }
 
-  bool isSaved(String id) {
-    return _savedEventIds.contains(id);
+    await _storage.saveEvents(_savedEventIds.toList());
   }
 }
