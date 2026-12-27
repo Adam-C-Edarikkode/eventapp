@@ -1,5 +1,6 @@
 import 'package:eventapp/screens/event_detail_screen.dart';
 import 'package:eventapp/screens/saved_events_screen.dart';
+import 'package:eventapp/widgets/filter_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -29,11 +30,16 @@ class _EventsScreenState extends State<EventsScreen> {
     'Sports Club',
   ];
 
+  int selectedIndex = 0;
+  int isfiltered = 0;
+
   List<Event> get filteredEvents {
     final now = DateTime.now();
 
     return dummyEvents.where((event) {
       final isUpcoming = event.dateTime.isAfter(now);
+
+      final matchesTab = selectedIndex == 0 ? isUpcoming : !isUpcoming;
 
       final matchesClub = selectedClub == null || event.club == selectedClub;
 
@@ -47,8 +53,33 @@ class _EventsScreenState extends State<EventsScreen> {
               event.dateTime.month == selectedDate!.month &&
               event.dateTime.day == selectedDate!.day);
 
-      return isUpcoming && matchesClub && matchesSearch && matchesDate;
-    }).toList()..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      return matchesTab && matchesClub && matchesSearch && matchesDate;
+    }).toList()..sort(
+      (a, b) => selectedIndex == 0
+          ? a.dateTime.compareTo(b.dateTime)
+          : b.dateTime.compareTo(a.dateTime),
+    );
+  }
+
+  void openFilter() async {
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => FilterBottomSheet(
+        selectedClub: selectedClub,
+        selectedDate: selectedDate,
+        selectedIndex: selectedIndex,
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        selectedClub = result['club'];
+        selectedDate = result['date'];
+        selectedIndex = result['index'];
+        isfiltered = 1;
+      });
+    }
   }
 
   Future<void> pickDate() async {
@@ -95,7 +126,25 @@ class _EventsScreenState extends State<EventsScreen> {
           ),
         ],
       ),
-
+      /* bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedIndex,
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+            selectedDate = null;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.upcoming),
+            label: 'Upcoming',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'Past',
+          ),
+        ],
+      ), */
       body: Column(
         children: [
           // Search bar
@@ -129,61 +178,66 @@ class _EventsScreenState extends State<EventsScreen> {
             ),
           ),
 
-          // Club filters
-          SizedBox(
-            height: 45,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: clubs.map((club) {
-                final selected =
-                    selectedClub == club ||
-                    (club == 'All Clubs' && selectedClub == null);
+          
 
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: FilterChip(
-                    label: Text(club),
-                    selected: selected,
-                    onSelected: (_) {
-                      setState(() {
-                        selectedClub = club == 'All Clubs' ? null : club;
-                      });
-                    },
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
-          // Date filter
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                OutlinedButton.icon(
-                  onPressed: pickDate,
-                  icon: const Icon(Icons.calendar_month),
-                  label: Text(
-                    selectedDate == null
-                        ? 'Select Date'
-                        : DateFormat('dd MMM yyyy').format(selectedDate!),
-                  ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: openFilter,
+              
+                      icon: const Icon(Icons.filter_alt_outlined),
+                      label: Text('Filter'),
+                    ),
+              
+                    if (isfiltered == 1)
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            selectedClub = null;
+                            selectedDate = null;
+                            selectedIndex = 0;
+                            isfiltered = 0;
+                          });
+                        },
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Clear filter',
+                      ),
+                  ],
                 ),
+              ),
 
-                if (selectedDate != null)
-                  IconButton(
-                    onPressed: () {
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(
+                        value: 0,
+                        label: Text('Upcoming'),
+                        icon: Icon(Icons.upcoming),
+                      ),
+                      ButtonSegment(
+                        value: 1,
+                        label: Text('Past'),
+                        icon: Icon(Icons.history),
+                      ),
+                    ],
+                    selected: {selectedIndex},
+                    onSelectionChanged: (Set<int> selection) {
                       setState(() {
-                        selectedDate = null;
+                        selectedIndex = selection.first;
                       });
                     },
-                    icon: const Icon(Icons.close),
-                    tooltip: 'Clear date filter',
                   ),
-              ],
-            ),
+              ),
+            ],
           ),
+
+          
 
           // Event count
           Padding(
@@ -250,7 +304,9 @@ class EventList extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => EventDetailScreen(event:events[index])),
+              MaterialPageRoute(
+                builder: (context) => EventDetailScreen(event: events[index]),
+              ),
             );
           },
           onSave: () {
