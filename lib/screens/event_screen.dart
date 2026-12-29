@@ -160,7 +160,7 @@ class _EventsScreenState extends State<EventsScreen> {
         children: [
           // Search bar
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsetsGeometry.fromLTRB(16, 16, 16, 16),
             child: TextField(
               controller: searchController,
               onChanged: (value) {
@@ -191,61 +191,64 @@ class _EventsScreenState extends State<EventsScreen> {
 
           
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: openFilter,
-              
-                      icon: const Icon(Icons.filter_alt_outlined),
-                      label: Text('Filter'),
-                    ),
-              
-                    if (isfiltered == 1)
-                      IconButton(
-                        onPressed: () {
-                          setState(() {
-                            selectedClub = null;
-                            selectedDate = null;
-                            selectedIndex = 0;
-                            isfiltered = 0;
-                          });
-                        },
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Clear filter',
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsGeometry.fromLTRB(8, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: openFilter,
+                
+                        icon: const Icon(Icons.filter_alt_outlined),
+                        label: Text('Filter'),
                       ),
-                  ],
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(
-                        value: 0,
-                        label: Text('Upcoming'),
-                        icon: Icon(Icons.upcoming),
-                      ),
-                      ButtonSegment(
-                        value: 1,
-                        label: Text('Past'),
-                        icon: Icon(Icons.history),
-                      ),
+                
+                      if (isfiltered == 1)
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              selectedClub = null;
+                              selectedDate = null;
+                              selectedIndex = 0;
+                              isfiltered = 0;
+                            });
+                          },
+                          icon: const Icon(Icons.close),
+                          tooltip: 'Clear filter',
+                        ),
                     ],
-                    selected: {selectedIndex},
-                    onSelectionChanged: (Set<int> selection) {
-                      setState(() {
-                        selectedIndex = selection.first;
-                      });
-                    },
                   ),
-              ),
-            ],
+                ),
+            
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment(
+                          value: 0,
+                          label: Text('Upcoming'),
+                          icon: Icon(Icons.upcoming),
+                        ),
+                        ButtonSegment(
+                          value: 1,
+                          label: Text('Past'),
+                          icon: Icon(Icons.history),
+                        ),
+                      ],
+                      selected: {selectedIndex},
+                      onSelectionChanged: (Set<int> selection) {
+                        setState(() {
+                          selectedIndex = selection.first;
+                        });
+                      },
+                    ),
+                ),
+              ],
+            ),
           ),
 
           
