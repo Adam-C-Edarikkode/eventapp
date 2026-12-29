@@ -7,7 +7,8 @@ import '../services/storage_service.dart';
 
 
 class EventProvider extends ChangeNotifier {
-  final List<Event> _events = dummyEvents;
+  final List<Event> _events = List.of(dummyEvents);
+  final List<Event> _customEvents = [];
 
   final StorageService _storage = StorageService();
 
@@ -29,17 +30,35 @@ class EventProvider extends ChangeNotifier {
     return _savedEventIds.contains(id);
   }
 
-  // Load saved events when app starts
+  // Load saved events and custom events when app starts
   Future<void> loadSavedEvents() async {
     final savedIds = await _storage.getSavedEvents();
+    final customEvents = await _storage.getCustomEvents();
 
     _savedEventIds
       ..clear()
       ..addAll(savedIds);
 
+    _customEvents
+      ..clear()
+      ..addAll(customEvents);
+
+    _events
+      ..clear()
+      ..addAll(dummyEvents)
+      ..addAll(_customEvents);
+
     _isLoading = false;
 
     notifyListeners();
+  }
+
+  Future<void> addEvent(Event event) async {
+    _customEvents.add(event);
+    _events.add(event);
+    notifyListeners();
+
+    await _storage.saveCustomEvents(_customEvents);
   }
 
   // Save or unsave event

@@ -1,3 +1,4 @@
+import 'package:eventapp/screens/add_event_screen.dart';
 import 'package:eventapp/screens/event_detail_screen.dart';
 import 'package:eventapp/screens/saved_events_screen.dart';
 import 'package:eventapp/widgets/filter_screen.dart';
@@ -46,8 +47,9 @@ class _EventsScreenState extends State<EventsScreen> {
 
   List<Event> get filteredEvents {
     final now = DateTime.now();
+    final allEvents = context.watch<EventProvider>().allEvents;
 
-    return dummyEvents.where((event) {
+    return allEvents.where((event) {
       final isUpcoming = event.dateTime.isAfter(now) || isToday(event.dateTime);
 
       final matchesTab = selectedIndex == 0 ? isUpcoming : !isUpcoming;
@@ -126,6 +128,16 @@ class _EventsScreenState extends State<EventsScreen> {
         ),
         centerTitle: false,
         actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddEventScreen()),
+              );
+            },
+            icon: const Icon(Icons.add),
+            tooltip: 'Add Event',
+          ),
           IconButton(
             onPressed: () => {
               Navigator.push(

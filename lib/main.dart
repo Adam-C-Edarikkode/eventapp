@@ -3,7 +3,6 @@ import 'package:eventapp/screens/event_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-
 void main() {
   runApp(
     ChangeNotifierProvider(
@@ -16,11 +15,8 @@ void main() {
 class CampusEventApp extends StatelessWidget {
   const CampusEventApp({super.key});
 
-  
-
   @override
   Widget build(BuildContext context) {
-    
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
