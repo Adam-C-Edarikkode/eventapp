@@ -1,3 +1,4 @@
+import 'package:eventapp/data/dummy_events.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -22,11 +23,14 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   late DateTime? selectedDate;
   late int selectedIndex;
 
-  final List<String> clubs = [
+  List<String>  clubs = [
     'All Clubs',
-    'Tech Club',
-    'Arts Club',
-    'Sports Club',
+    ...dummyEvents
+        .map((event) => event.club)
+        .where((club) => club.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort(),
   ];
   
   Future<void> pickDate() async {

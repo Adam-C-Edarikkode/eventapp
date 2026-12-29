@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 void main() {
   runApp(
     ChangeNotifierProvider(
-      create: (context) => EventProvider(),
+      create: (context) => EventProvider()..loadSavedEvents(),
       child: const CampusEventApp(),
     ),
   );

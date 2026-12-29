@@ -9,6 +9,14 @@ import '../models/event.dart';
 import '../widgets/event_card.dart';
 import '../providers/event_provider.dart';
 
+bool isToday(DateTime eventDate) {
+  final today = DateTime.now();
+
+  return today.year == eventDate.year &&
+      today.month == eventDate.month &&
+      today.day == eventDate.day;
+}
+
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
 
@@ -23,12 +31,15 @@ class _EventsScreenState extends State<EventsScreen> {
 
   final TextEditingController searchController = TextEditingController();
 
-  final List<String> clubs = [
-    'All Clubs',
-    'Tech Club',
-    'Arts Club',
-    'Sports Club',
-  ];
+    List<String>  clubs = [
+      'All Clubs',
+      ...dummyEvents
+          .map((event) => event.club)
+          .where((club) => club.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort(),
+    ];
 
   int selectedIndex = 0;
   int isfiltered = 0;
@@ -37,7 +48,7 @@ class _EventsScreenState extends State<EventsScreen> {
     final now = DateTime.now();
 
     return dummyEvents.where((event) {
-      final isUpcoming = event.dateTime.isAfter(now);
+      final isUpcoming = event.dateTime.isAfter(now) || isToday(event.dateTime);
 
       final matchesTab = selectedIndex == 0 ? isUpcoming : !isUpcoming;
 
@@ -244,8 +255,15 @@ class _EventsScreenState extends State<EventsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
+                selectedIndex == 0 ?
                 Text(
                   'Upcoming Events',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ) : 
+                Text(
+                  'Past Events',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
