@@ -36,7 +36,7 @@ class EventDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            // Event title
+            
             Text(
               event.title,
               style: const TextStyle(
@@ -47,7 +47,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Club name
+            
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 14,
@@ -68,7 +68,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
-            // Date
+            
             _buildInfo(
               icon: Icons.calendar_month,
               title: 'Date',
@@ -77,7 +77,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 22),
 
-            // Time
+            
             _buildInfo(
               icon: Icons.access_time,
               title: 'Time',
@@ -86,7 +86,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 22),
 
-            // Venue
+            
             _buildInfo(
               icon: Icons.location_on_outlined,
               title: 'Venue',
@@ -99,7 +99,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Description
+            
             const Text(
               'About this event',
               style: TextStyle(
@@ -120,7 +120,7 @@ class EventDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 40),
 
-            // Save button
+            
             SizedBox(
               width: double.infinity,
               height: 52,

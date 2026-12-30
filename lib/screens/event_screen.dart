@@ -326,28 +326,89 @@ class EventList extends StatelessWidget {
 
   const EventList({required this.events, super.key});
 
+  Map<DateTime, List<Event>> groupEventsByDate(List<Event> events) {
+  final Map<DateTime, List<Event>> grouped = {};
+
+  for (final event in events) {
+    final date = DateTime(
+      event.dateTime.year,
+      event.dateTime.month,
+      event.dateTime.day,
+    );
+
+    grouped.putIfAbsent(date, () => []).add(event);
+  }
+
+  return grouped;
+}
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<EventProvider>();
-    return ListView.builder(
-      itemCount: events.length,
-      itemBuilder: (context, index) {
-        return EventCard(
-          event: events[index],
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EventDetailScreen(event: events[index]),
-              ),
-            );
-          },
-          onSave: () {
-            provider.toggleSave(events[index].id);
-          },
-          isSaved: provider.isSaved(events[index].id),
-        );
-      },
+     final groupedEvents = groupEventsByDate(events);
+final dates = groupedEvents.keys.toList()..sort();
+
+return ListView.builder(
+  itemCount: dates.length,
+  itemBuilder: (context, index) {
+    final date = dates[index];
+    final dayEvents = groupedEvents[date]!;
+
+    final today = DateTime.now();
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+
+    String header;
+
+    if (date.year == today.year &&
+        date.month == today.month &&
+        date.day == today.day) {
+      header = 'Today';
+    } else if (date.year == tomorrow.year &&
+        date.month == tomorrow.month &&
+        date.day == tomorrow.day) {
+      header = 'Tomorrow';
+    }else {
+      header = '${date.day}/${date.month}/${date.year}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          child: Text(
+            header,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+
+        ...dayEvents.map((event) {
+          return EventCard(
+            event: event,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      EventDetailScreen(event: event),
+                ),
+              );
+            },
+            onSave: () {
+              provider.toggleSave(event.id);
+            },
+            isSaved: provider.isSaved(event.id),
+          );
+        }),
+      ],
     );
+  },
+);
   }
 }

@@ -30,7 +30,7 @@ class EventProvider extends ChangeNotifier {
     return _savedEventIds.contains(id);
   }
 
-  // Load saved events and custom events when app starts
+  
   Future<void> loadSavedEvents() async {
     final savedIds = await _storage.getSavedEvents();
     final customEvents = await _storage.getCustomEvents();
@@ -61,7 +61,7 @@ class EventProvider extends ChangeNotifier {
     await _storage.saveCustomEvents(_customEvents);
   }
 
-  // Save or unsave event
+  
   Future<void> toggleSave(String id) async {
     if (_savedEventIds.contains(id)) {
       _savedEventIds.remove(id);
