@@ -81,4 +81,20 @@ final List<Event> dummyEvents = [
     venue: 'Seminar Hall',
     description: 'Explore modern cybersecurity concepts.',
   ),
+  Event(
+    id: '10',
+    title: 'Hackathon',
+    club: 'Tech Club',
+    dateTime: DateTime(2027, 2, 10, 6, 0),
+    venue: 'CSE Dept',
+    description: 'A campus-wide hackathon.',
+  ),
+  Event(
+    id: '11',
+    title: 'Marathon',
+    club: 'Sports Club',
+    dateTime: DateTime(2027, 2, 15, 14, 0),
+    venue: 'Main gate',
+    description: 'Fitness for healthy life',
+  ),
 ];

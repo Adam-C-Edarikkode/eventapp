@@ -1,17 +1,24 @@
-# eventapp
+# Eventra
 
-A new Flutter project.
+## Problem Statement
+Students often miss campus club activities because event announcements are scattered across different channels. Eventra centralizes upcoming and past campus events in one place with easy filtering, bookmarking, and event creation.
 
-## Getting Started
+## Features
+- Browse upcoming and past campus events with search, club, and date filters
+- Bookmark/save events and view them in a dedicated Saved Events screen (persisted locally via `SharedPreferences`)
+- Create new events using an Admin-only form with date & time pickers (persisted locally via `SharedPreferences`)
 
-This project is a starting point for a Flutter application.
+## Screenshots
+<!-- Add 2-3 screenshots of your app here -->
 
-A few resources to get you started if this is your first Flutter project:
+## Demo Video
+<!-- Add Google Drive link here (set to "Anyone with the link can view") -->
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## How to Run
+1. `flutter pub get`
+2. `flutter run` (or `flutter run -d chrome`)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Known Limitations
+- Events are stored locally on the device using `SharedPreferences` rather than a remote backend/database
+- No user authentication or role-based access control for the Admin-only event creation form
+- Pre-existing `test/widget_test.dart` references `MyApp` instead of `CampusEventApp`

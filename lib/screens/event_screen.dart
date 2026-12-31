@@ -123,7 +123,7 @@ class _EventsScreenState extends State<EventsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Campus Events',
+          'Eventra',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
