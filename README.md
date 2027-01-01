@@ -9,10 +9,20 @@ Students often miss campus club activities because event announcements are scatt
 - Create new events using an Admin-only form with date & time pickers (persisted locally via `SharedPreferences`)
 
 ## Screenshots
-<!-- Add 2-3 screenshots of your app here -->
+### Home Page
+![Home Screen](assets/screenshots/home_page.jpeg)
+
+### Saved Events
+![Saved Events](assets/screenshots/saved_events.jpeg)
+
+### Filter
+![Filter](assets/screenshots/filter.jpeg)
+
+### Add Event
+![Add event](assets/screenshots/add_event.jpeg)
 
 ## Demo Video
-<!-- Add Google Drive link here (set to "Anyone with the link can view") -->
+https://drive.google.com/file/d/1_DFs2nSL2fstvNRgaZdMzGY4k8ze2h7c/view?usp=drivesdk
 
 ## How to Run
 1. `flutter pub get`
@@ -21,4 +31,4 @@ Students often miss campus club activities because event announcements are scatt
 ## Known Limitations
 - Events are stored locally on the device using `SharedPreferences` rather than a remote backend/database
 - No user authentication or role-based access control for the Admin-only event creation form
-- Pre-existing `test/widget_test.dart` references `MyApp` instead of `CampusEventApp`
+- Pre-existing `test/widget_test.dart` references `MyApp` instead of `Eventra`
