@@ -74,7 +74,7 @@ class EventCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsetsGeometry.fromLTRB(8, 2, 8, 2),
                     child: Text(
-                      'TODAY',
+                      'HAPPENING TODAY',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
